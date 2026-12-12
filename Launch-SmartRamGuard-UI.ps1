@@ -75,4 +75,25 @@ $notifyIcon.ContextMenuStrip = $contextMenu
 $notifyIcon.Add_DoubleClick({ Open-Dashboard })
 
 Write-Host "SmartRamGuard is running in the System Tray (Server PID: $($serverProc.Id))." -ForegroundColor Green
+# Live Tray Tooltip Timer (updates every 5s)
+$trayTimer = New-Object System.Windows.Forms.Timer
+$trayTimer.Interval = 5000
+$updateTooltip = {
+    try {
+        $s = Invoke-RestMethod -Uri "$url/api/status" -Method Get -TimeoutSec 2
+        $pct = [math]::Round($s.ram.percent, 0)
+        $used = [math]::Round($s.ram.used_gb, 1)
+        $total = [math]::Round($s.ram.total_gb, 0)
+        $guardState = if ($s.guard_running) { "ON" } else { "OFF" }
+        $tip = "SmartRamGuard | RAM: $pct% ($used/$total GB) | Guard: $guardState"
+        if ($tip.Length -gt 63) { $tip = $tip.Substring(0, 63) }
+        $notifyIcon.Text = $tip
+    } catch {
+        $notifyIcon.Text = "SmartRamGuard | Status: Offline"
+    }
+}
+$trayTimer.Add_Tick($updateTooltip)
+& $updateTooltip
+$trayTimer.Start()
+
 [System.Windows.Forms.Application]::Run()
