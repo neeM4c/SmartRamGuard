@@ -81,9 +81,9 @@ $trayTimer.Interval = 5000
 $updateTooltip = {
     try {
         $s = Invoke-RestMethod -Uri "$url/api/status" -Method Get -TimeoutSec 2
-        $pct = [math]::Round($s.ram.percent, 0)
-        $used = [math]::Round($s.ram.used_gb, 1)
-        $total = [math]::Round($s.ram.total_gb, 0)
+        $pct = [math]::Round($s.memory.percent, 0)
+        $used = [math]::Round($s.memory.used_gb, 1)
+        $total = [math]::Round($s.memory.total_gb, 0)
         $guardState = if ($s.guard_running) { "ON" } else { "OFF" }
         $tip = "SmartRamGuard | RAM: $pct% ($used/$total GB) | Guard: $guardState"
         if ($tip.Length -gt 63) { $tip = $tip.Substring(0, 63) }
