@@ -52,13 +52,17 @@
 - **PowerShell 7+** (`pwsh`)
 - **Python 3.10+** (برای اجرای رابط کاربری دسکتاپ)
 
-### ۱. دریافت پروژه
+### ۱. نصب سریع (پیشنهادی)
+فایل `SmartRamGuard.exe` را از بخش [Releases](https://github.com/neeM4c/SmartRamGuard/releases) دانلود کنید (یا مخزن را کلون کنید) و روی `SmartRamGuard.exe` دابل‌کلیک کنید. داشبورد دوزبانه باز می‌شود و آیکون برنامه کنار ساعت ویندوز (System Tray) قرار می‌گیرد.
+
+### ۲. دریافت پروژه (کلون)
 ```bash
-git clone https://github.com/YOUR_USERNAME/SmartRamGuard.git
+git clone https://github.com/neeM4c/SmartRamGuard.git
 cd SmartRamGuard
 ```
 
-### ۲. اجرای رابط کاربری دسکتاپ
+### ۳. اجرای رابط کاربری دسکتاپ
+روی `SmartRamGuard.exe` دابل‌کلیک کنید یا در PowerShell بزنید:
 ```powershell
 .\Launch-SmartRamGuard-UI.ps1
 ```

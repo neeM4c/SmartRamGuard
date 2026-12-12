@@ -52,13 +52,17 @@ Includes a modern, bilingual (**English LTR / Persian RTL**) desktop dashboard w
 - **PowerShell 7+** (`pwsh`)
 - **Python 3.10+** (for the Desktop UI)
 
-### 1. Clone the Repository
+### 1. Quick Install (Recommended)
+Download `SmartRamGuard.exe` from the [Releases](https://github.com/neeM4c/SmartRamGuard/releases) page (or clone the repository) and double-click `SmartRamGuard.exe`. It launches the bilingual dashboard and stays in your Windows System Tray next to the clock.
+
+### 2. Clone the Repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/SmartRamGuard.git
+git clone https://github.com/neeM4c/SmartRamGuard.git
 cd SmartRamGuard
 ```
 
-### 2. Launch the Desktop UI
+### 3. Launch the Desktop UI
+Double-click `SmartRamGuard.exe` or run:
 ```powershell
 .\Launch-SmartRamGuard-UI.ps1
 ```
