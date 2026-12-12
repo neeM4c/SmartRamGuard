@@ -39,6 +39,11 @@ const i18n = {
     lblApiKey: "Gemini API Key",
     show: "Show",
     hide: "Hide",
+    testConnection: "Test Connection",
+    testing: "Testing...",
+    fetchModels: "Fetch Models",
+    fetchingModels: "Fetching...",
+    modelsFetched: "Models list updated",
     lblModel: "Gemini Model",
     lblAutoKill: "Enable AI Auto-Kill",
     lblTrim: "Enable Working-Set Trim",
@@ -97,6 +102,11 @@ const i18n = {
     lblApiKey: "کلید API جمنای (Gemini)",
     show: "نمایش",
     hide: "مخفی",
+    testConnection: "تست ارتباط",
+    testing: "در حال تست...",
+    fetchModels: "دریافت مدل‌ها",
+    fetchingModels: "در حال دریافت...",
+    modelsFetched: "لیست مدل‌ها بروزرسانی شد",
     lblModel: "مدل جمنای",
     lblAutoKill: "فعال‌سازی توقف خودکار با AI",
     lblTrim: "بهینه‌سازی حافظه پردازش‌ها (Trim)",
@@ -329,6 +339,81 @@ document.getElementById("copyWalletBtn").addEventListener("click", () => {
   const addr = document.getElementById("walletAddr").textContent;
   navigator.clipboard.writeText(addr);
   showToast(i18n[currentLang].copied);
+});
+
+// Gemini Test Connection & Fetch Models
+document.getElementById("testGeminiBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("testGeminiBtn");
+  const statusEl = document.getElementById("geminiTestStatus");
+  const apiKey = document.getElementById("GeminiApiKey").value.trim();
+  const model = document.getElementById("GeminiModel").value.trim();
+
+  btn.disabled = true;
+  btn.textContent = i18n[currentLang].testing;
+  statusEl.hidden = false;
+  statusEl.className = "gemini-status";
+  statusEl.textContent = i18n[currentLang].testing;
+
+  try {
+    const res = await fetch("/api/gemini/test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiKey, model }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      statusEl.className = data.warning ? "gemini-status warn" : "gemini-status ok";
+      statusEl.textContent = currentLang === "fa" ? data.message_fa : data.message_en;
+    } else {
+      statusEl.className = "gemini-status err";
+      statusEl.textContent = currentLang === "fa" ? data.error_fa : data.error_en;
+    }
+  } catch (err) {
+    statusEl.className = "gemini-status err";
+    statusEl.textContent = String(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = i18n[currentLang].testConnection;
+  }
+});
+
+document.getElementById("fetchModelsBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("fetchModelsBtn");
+  const statusEl = document.getElementById("geminiTestStatus");
+  const apiKey = document.getElementById("GeminiApiKey").value.trim();
+  const datalist = document.getElementById("geminiModelsList");
+
+  btn.disabled = true;
+  btn.textContent = i18n[currentLang].fetchingModels;
+
+  try {
+    const res = await fetch("/api/gemini/models", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiKey }),
+    });
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.models)) {
+      datalist.innerHTML = data.models
+        .map((m) => `<option value="${m.id}">${m.displayName || m.id}</option>`)
+        .join("");
+      showToast(`${i18n[currentLang].modelsFetched} (${data.models.length})`);
+      if (!document.getElementById("GeminiModel").value && data.models.length > 0) {
+        document.getElementById("GeminiModel").value = data.models[0].id;
+      }
+    } else {
+      statusEl.hidden = false;
+      statusEl.className = "gemini-status err";
+      statusEl.textContent = currentLang === "fa" ? data.error_fa : data.error_en;
+    }
+  } catch (err) {
+    statusEl.hidden = false;
+    statusEl.className = "gemini-status err";
+    statusEl.textContent = String(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = i18n[currentLang].fetchModels;
+  }
 });
 
 // Init

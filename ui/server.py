@@ -7,7 +7,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 UI_DIR = Path(__file__).resolve().parent
@@ -169,6 +171,88 @@ def read_logs(lines=80):
     return all_lines[-lines:]
 
 
+def _resolve_api_key(api_key: str) -> str:
+    key = (api_key or "").strip()
+    if not key:
+        key = str(load_config().get("GeminiApiKey", "")).strip()
+    return key
+
+
+def fetch_gemini_models(api_key: str = ""):
+    key = _resolve_api_key(api_key)
+    if not key:
+        return {
+            "ok": False,
+            "error_en": "Gemini API key is missing.",
+            "error_fa": "کلید API جمنای وارد نشده است.",
+        }
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}"
+    req = Request(url, method="GET")
+    try:
+        with urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        models = []
+        for m in data.get("models", []):
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods:
+                name = str(m.get("name", "")).replace("models/", "")
+                if name:
+                    models.append({
+                        "id": name,
+                        "displayName": m.get("displayName", name),
+                    })
+        return {"ok": True, "models": models}
+    except HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8")
+            err_json = json.loads(err_body)
+            detail = err_json.get("error", {}).get("message", str(e))
+        except Exception:
+            detail = str(e)
+        return {
+            "ok": False,
+            "error_en": f"HTTP {e.code}: {detail}",
+            "error_fa": f"خطای سرور ({e.code}): {detail}",
+        }
+    except URLError as e:
+        return {
+            "ok": False,
+            "error_en": f"Network error: {e.reason}",
+            "error_fa": f"خطای شبکه: {e.reason}",
+        }
+    except Exception as e:
+        return {
+            "ok": False,
+            "error_en": str(e),
+            "error_fa": f"خطای غیرمنتظره: {e}",
+        }
+
+
+def test_gemini_connection(api_key: str = "", model: str = ""):
+    res = fetch_gemini_models(api_key)
+    if not res.get("ok"):
+        return res
+    models = res.get("models", [])
+    model_ids = [m["id"] for m in models]
+    target_model = (model or "").strip() or str(load_config().get("GeminiModel", "")).strip()
+    if target_model and target_model not in model_ids:
+        return {
+            "ok": True,
+            "warning": True,
+            "count": len(models),
+            "message_en": f"Connected! Found {len(models)} models, but '{target_model}' was not in the list.",
+            "message_fa": f"اتصال برقرار شد! {len(models)} مدل یافت شد، اما مدل «{target_model}» در لیست نبود.",
+        }
+    return {
+        "ok": True,
+        "count": len(models),
+        "message_en": f"Connection successful! {len(models)} Gemini models available.",
+        "message_fa": f"اتصال موفقیت‌آمیز بود! {len(models)} مدل جمنای در دسترس است.",
+    }
+
+
 class RequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -203,6 +287,10 @@ class RequestHandler(BaseHTTPRequestHandler):
             self._send_file(UI_DIR / "styles.css", "text/css; charset=utf-8")
         elif path == "/app.js":
             self._send_file(UI_DIR / "app.js", "application/javascript; charset=utf-8")
+        elif path == "/assets/logo.png":
+            self._send_file(ROOT_DIR / "assets" / "logo.png", "image/png")
+        elif path == "/assets/logo.ico":
+            self._send_file(ROOT_DIR / "assets" / "logo.ico", "image/x-icon")
         elif path == "/api/status":
             cfg = load_config()
             mem = get_memory_stats()
@@ -267,6 +355,12 @@ class RequestHandler(BaseHTTPRequestHandler):
         elif path == "/api/guard/dry-run":
             res = run_dry_run()
             self._send_json(200, res)
+        elif path == "/api/gemini/test":
+            res = test_gemini_connection(body.get("apiKey", ""), body.get("model", ""))
+            self._send_json(200 if res.get("ok") else 400, res)
+        elif path == "/api/gemini/models":
+            res = fetch_gemini_models(body.get("apiKey", ""))
+            self._send_json(200 if res.get("ok") else 400, res)
         else:
             self.send_error(404)
 
