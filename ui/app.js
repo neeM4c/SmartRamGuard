@@ -394,13 +394,29 @@ document.getElementById("fetchModelsBtn").addEventListener("click", async () => 
     });
     const data = await res.json();
     if (data.ok && Array.isArray(data.models)) {
-      datalist.innerHTML = data.models
-        .map((m) => `<option value="${m.id}">${m.displayName || m.id}</option>`)
+      const optionsHtml = data.models
+        .map((m) => `<option value="${m.id}">${m.displayName ? `${m.displayName} (${m.id})` : m.id}</option>`)
         .join("");
-      showToast(`${i18n[currentLang].modelsFetched} (${data.models.length})`);
-      if (!document.getElementById("GeminiModel").value && data.models.length > 0) {
-        document.getElementById("GeminiModel").value = data.models[0].id;
+      datalist.innerHTML = optionsHtml;
+
+      const selectEl = document.getElementById("geminiModelsSelect");
+      const inputEl = document.getElementById("GeminiModel");
+      selectEl.innerHTML = optionsHtml;
+      selectEl.hidden = data.models.length === 0;
+      if (inputEl.value && data.models.some((m) => m.id === inputEl.value)) {
+        selectEl.value = inputEl.value;
+      } else if (data.models.length > 0 && !inputEl.value) {
+        inputEl.value = data.models[0].id;
+        selectEl.value = data.models[0].id;
       }
+      selectEl.onchange = () => {
+        inputEl.value = selectEl.value;
+      };
+
+      statusEl.hidden = false;
+      statusEl.className = "gemini-status ok";
+      statusEl.textContent = `${i18n[currentLang].modelsFetched} (${data.models.length})`;
+      showToast(`${i18n[currentLang].modelsFetched} (${data.models.length})`);
     } else {
       statusEl.hidden = false;
       statusEl.className = "gemini-status err";
