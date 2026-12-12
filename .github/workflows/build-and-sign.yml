@@ -1,0 +1,41 @@
+name: Build & Sign SmartRamGuard
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build SmartRamGuard.exe
+        shell: pwsh
+        run: |
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /win32icon:"assets\logo.ico" /out:"SmartRamGuard.exe" /r:System.Windows.Forms.dll (Resolve-Path "build_exe.ps1")
+
+      - name: Upload unsigned artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartRamGuard-exe
+          path: SmartRamGuard.exe
+
+      # Free Open-Source Code Signing via SignPath.io:
+      # 1. Register your public GitHub repo at https://signpath.io (Free OSS plan)
+      # 2. Add SIGNPATH_API_TOKEN & SIGNPATH_ORGANIZATION_ID secrets in GitHub
+      # 3. Uncomment the step below to automatically sign every release:
+      # - name: Sign with SignPath
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+      #     project-slug: SmartRamGuard
+      #     signing-policy-slug: release-signing
+      #     artifact-configuration-slug: default
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
