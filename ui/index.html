@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRamGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">SmartRamGuard</span>
+          <span class="brand-sub" data-i18n="brandSub">AI-Assisted Memory Guardian</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="overview" data-i18n="tabOverview">Overview</button>
+        <button class="nav-tab" data-tab="processes" data-i18n="tabProcesses">Processes</button>
+        <button class="nav-tab" data-tab="settings" data-i18n="tabSettings">Settings</button>
+        <button class="nav-tab" data-tab="logs" data-i18n="tabLogs">Logs</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="guardStatusPill">
+          <span class="pulse-dot"></span>
+          <span id="guardStatusText" data-i18n="statusStopped">Stopped</span>
+        </div>
+        <button class="btn-ghost" id="donateBtn" title="Support">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span data-i18n="donate">Donate</span>
+        </button>
+        <button class="lang-switch" id="langToggle" aria-label="Switch Language">
+          <span id="langLabel">FA</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- OVERVIEW TAB -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="bento-grid">
+          <!-- RAM Gauge Card -->
+          <div class="card gauge-card">
+            <div class="card-header">
+              <h2 data-i18n="ramTitle">Physical Memory</h2>
+              <span class="badge-mono" id="ramThresholdBadge">90% / 97%</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="radial-gauge" viewBox="0 0 180 180">
+                <circle class="gauge-track" cx="90" cy="90" r="74" />
+                <circle class="gauge-fill" id="gaugeFill" cx="90" cy="90" r="74" />
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-percent" id="ramPercent">--%</div>
+                <div class="gauge-sub" id="ramUsedTotal">-- / -- GB</div>
+              </div>
+            </div>
+            <div class="ram-metrics">
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="usedLabel">Used</span>
+                <span class="metric-val mono" id="ramUsedVal">-- GB</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="freeLabel">Available</span>
+                <span class="metric-val mono" id="ramFreeVal">-- GB</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="totalLabel">Total</span>
+                <span class="metric-val mono" id="ramTotalVal">-- GB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine Control Card -->
+          <div class="card control-card">
+            <div class="card-header">
+              <h2 data-i18n="engineTitle">Guardian Engine</h2>
+              <span class="badge-subtle" data-i18n="engineMode">PowerShell Core</span>
+            </div>
+            <p class="card-desc" data-i18n="engineDesc">
+              Monitors RAM every few seconds, trims working sets at soft limit, and isolates bloatware before system freeze.
+            </p>
+            <div class="control-actions">
+              <button class="btn-primary" id="startGuardBtn" data-i18n="startGuard">Start Guardian</button>
+              <button class="btn-danger-outline" id="stopGuardBtn" data-i18n="stopGuard" disabled>Stop</button>
+              <button class="btn-secondary" id="dryRunBtn" data-i18n="dryRun">Run Dry-Run Check</button>
+            </div>
+            <div class="dry-run-box" id="dryRunBox" hidden>
+              <div class="dry-run-header">
+                <span data-i18n="dryRunResult">Dry-Run Output</span>
+                <button class="btn-icon" id="closeDryRun">×</button>
+              </div>
+              <pre class="dry-run-output mono" id="dryRunOutput"></pre>
+            </div>
+          </div>
+
+          <!-- Quick Policy Summary -->
+          <div class="card policy-card">
+            <div class="card-header">
+              <h2 data-i18n="policyTitle">Active Protection Policy</h2>
+            </div>
+            <div class="policy-list">
+              <div class="policy-row">
+                <span data-i18n="softLimit">Soft Trim Threshold</span>
+                <span class="mono badge-soft" id="polSoft">90%</span>
+              </div>
+              <div class="policy-row">
+                <span data-i18n="emergLimit">Emergency Threshold</span>
+                <span class="mono badge-emerg" id="polEmerg">97%</span>
+              </div>
+              <div class="policy-row">
+                <span data-i18n="aiInterval">Gemini AI Audit Interval</span>
+                <span class="mono" id="polAiHours">4h</span>
+              </div>
+              <div class="policy-row">
+                <span data-i18n="aiAutoKill">AI Auto-Kill</span>
+                <span class="mono" id="polAiKill">OFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESSES TAB -->
+      <section class="tab-panel" id="tab-processes">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="procTitle">Top Memory Consumers</h2>
+            <span class="badge-subtle" data-i18n="procLive">Live • 2s</span>
+          </div>
+          <div class="table-wrap">
+            <table class="proc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colProcess">Process</th>
+                  <th data-i18n="colPid">PID</th>
+                  <th data-i18n="colCategory">Category</th>
+                  <th data-i18n="colMemory">Memory</th>
+                </tr>
+              </thead>
+              <tbody id="procTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="card settings-card">
+          <div class="card-header">
+            <h2 data-i18n="settingsTitle">Configuration</h2>
+            <button class="btn-primary" id="saveConfigBtn" data-i18n="saveChanges">Save Changes</button>
+          </div>
+          <form id="settingsForm" class="settings-grid">
+            <div class="form-group">
+              <label for="SoftLimitPercent" data-i18n="lblSoft">Soft Limit (%)</label>
+              <input type="number" id="SoftLimitPercent" min="50" max="95" required />
+            </div>
+            <div class="form-group">
+              <label for="EmergencyLimitPercent" data-i18n="lblEmerg">Emergency Limit (%)</label>
+              <input type="number" id="EmergencyLimitPercent" min="60" max="99" required />
+            </div>
+            <div class="form-group">
+              <label for="CheckIntervalSeconds" data-i18n="lblCheckSec">Check Interval (Seconds)</label>
+              <input type="number" id="CheckIntervalSeconds" min="1" max="60" required />
+            </div>
+            <div class="form-group">
+              <label for="AiCheckIntervalHours" data-i18n="lblAiHours">AI Audit Interval (Hours)</label>
+              <input type="number" id="AiCheckIntervalHours" min="1" max="48" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="GeminiApiKey" data-i18n="lblApiKey">Gemini API Key</label>
+              <div class="input-with-btn">
+                <input type="password" id="GeminiApiKey" placeholder="AIza..." autocomplete="off" />
+                <button type="button" class="btn-secondary" id="toggleKeyBtn" data-i18n="show">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="GeminiModel" data-i18n="lblModel">Gemini Model</label>
+              <input type="text" id="GeminiModel" />
+            </div>
+            <div class="toggles-row full-width">
+              <label class="toggle-item">
+                <input type="checkbox" id="AiAutoKillEnabled" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text" data-i18n="lblAutoKill">Enable AI Auto-Kill</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="EnableWorkingSetTrim" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text" data-i18n="lblTrim">Enable Working-Set Trim</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="EnableNotifications" />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text" data-i18n="lblNotify">Enable Windows Notifications</span>
+              </label>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- LOGS TAB -->
+      <section class="tab-panel" id="tab-logs">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="logsTitle">Activity Logs</h2>
+            <button class="btn-secondary" id="refreshLogsBtn" data-i18n="refresh">Refresh</button>
+          </div>
+          <div class="log-viewer mono" id="logViewer"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Donate Modal -->
+  <div class="modal-backdrop" id="donateModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="donateTitle">Support SmartRamGuard</h3>
+        <button class="btn-icon" id="closeDonateModal">×</button>
+      </div>
+      <p class="modal-desc" data-i18n="donateDesc">
+        If SmartRamGuard keeps your workflow smooth, you can support development with USDT (BEP20 / BSC):
+      </p>
+      <div class="wallet-box">
+        <code class="mono" id="walletAddr">0x9212739D586dA664E89857561a7aF9A163E610dA</code>
+        <button class="btn-primary" id="copyWalletBtn" data-i18n="copy">Copy</button>
+      </div>
+      <div class="network-tag">Network: BNB Smart Chain (BEP20) • USDT</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
