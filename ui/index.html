@@ -195,10 +195,12 @@
               <label for="GeminiModel" data-i18n="lblModel">Gemini Model</label>
               <div class="input-with-btn">
                 <input type="text" id="GeminiModel" list="geminiModelsList" placeholder="gemini-2.5-flash" />
+                <select id="geminiModelsSelect" hidden style="flex:1;padding:10px 12px;border-radius:8px;background:#0b0f19;color:#e5e7eb;border:1px solid #263043;font-family:inherit;font-size:0.9rem;cursor:pointer;"></select>
                 <datalist id="geminiModelsList"></datalist>
                 <button type="button" class="btn-secondary" id="fetchModelsBtn" data-i18n="fetchModels">Fetch Models</button>
+                <button type="button" class="btn-secondary" id="testSelectedModelBtn" data-i18n="testModel">Test Model</button>
+                <button type="button" class="btn-primary" id="saveModelBtn" data-i18n="saveModel">Save</button>
               </div>
-              <select id="geminiModelsSelect" hidden style="margin-top:8px;width:100%;padding:10px 12px;border-radius:8px;background:#0b0f19;color:#e5e7eb;border:1px solid #263043;font-family:inherit;font-size:0.9rem;cursor:pointer;"></select>
             </div>
             <div class="toggles-row full-width">
               <label class="toggle-item">

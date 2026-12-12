@@ -42,6 +42,8 @@ const i18n = {
     testConnection: "Test Connection",
     testing: "Testing...",
     fetchModels: "Fetch Models",
+    testModel: "Test Model",
+    saveModel: "Save",
     fetchingModels: "Fetching...",
     modelsFetched: "Models list updated",
     lblModel: "Gemini Model",
@@ -105,6 +107,8 @@ const i18n = {
     testConnection: "تست ارتباط",
     testing: "در حال تست...",
     fetchModels: "دریافت مدل‌ها",
+    testModel: "تست مدل",
+    saveModel: "ذخیره",
     fetchingModels: "در حال دریافت...",
     modelsFetched: "لیست مدل‌ها بروزرسانی شد",
     lblModel: "مدل جمنای",
@@ -402,7 +406,10 @@ document.getElementById("fetchModelsBtn").addEventListener("click", async () => 
       const selectEl = document.getElementById("geminiModelsSelect");
       const inputEl = document.getElementById("GeminiModel");
       selectEl.innerHTML = optionsHtml;
-      selectEl.hidden = data.models.length === 0;
+      if (data.models.length > 0) {
+        inputEl.hidden = true;
+        selectEl.hidden = false;
+      }
       if (inputEl.value && data.models.some((m) => m.id === inputEl.value)) {
         selectEl.value = inputEl.value;
       } else if (data.models.length > 0 && !inputEl.value) {
@@ -433,6 +440,12 @@ document.getElementById("fetchModelsBtn").addEventListener("click", async () => 
 });
 
 // Init
+document.getElementById("testSelectedModelBtn").addEventListener("click", () => {
+  document.getElementById("testGeminiBtn").click();
+});
+document.getElementById("saveModelBtn").addEventListener("click", () => {
+  document.getElementById("saveConfigBtn").click();
+});
 applyLanguage(currentLang);
 fetchConfig();
 fetchStatus();
